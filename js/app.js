@@ -153,52 +153,111 @@ if (wordFileInput) {
 
             const text = result.value;
 
-            const questions = parseWordQuestions(text);
+           
+const questions = parseWordQuestions(text);
 
-            if (questions.length === 0) {
-                status.textContent =
-                    "No questions found. Please check the Word document format.";
-                status.style.color = "#dc2626";
-                return;
-            }
-
-            status.textContent =
-                questions.length + " questions extracted successfully. AI answer detection will be added next.";
-
-            status.style.color = "#15803d";
-
-            questions.forEach((question, index) => {
-                const card = document.createElement("div");
-                card.className = "extracted-question";
-
-                const heading = document.createElement("h4");
-                heading.textContent =
-                    "Q" + (index + 1) + ". " + question.question;
-
-                card.appendChild(heading);
-
-                question.options.forEach((option, optionIndex) => {
-                    const optionElement = document.createElement("div");
-                    optionElement.className = "extracted-option";
-                    optionElement.textContent =
-                        String.fromCharCode(65 + optionIndex) + ". " + option;
-
-                    card.appendChild(optionElement);
-                });
-
-                output.appendChild(card);
-            });
-
-        } catch (error) {
-            console.error(error);
-
-            status.textContent =
-                "Unable to read this Word file. Please try another .docx document.";
-
-            status.style.color = "#dc2626";
-        }
-    });
+if (questions.length === 0) {
+    status.textContent =
+        "No questions found. Check the Word document format.";
+    status.style.color = "#dc2626";
+    return;
 }
+
+status.textContent =
+    "Extracted " + questions.length +
+    " questions. AI is identifying correct answers...";
+
+status.style.color = "#2563eb";
+
+const allAnswers = [];
+
+for (let start = 0; start < questions.length; start += 25) {
+    const batch = questions.slice(start, start + 25);
+
+    const response = await fetch("/api/identify-answers", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            questions: batch
+        })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "AI analysis failed.");
+    }
+
+    allAnswers.push(...data.answers);
+}
+
+questions.forEach((question, index) => {
+    question.aiAnswer = allAnswers[index];
+});
+
+status.textContent =
+    "AI analysed " + questions.length +
+    " questions. Please review the answers below.";
+
+status.style.color = "#15803d";
+
+questions.forEach((question, index) => {
+    const card = document.createElement("div");
+    card.className = "extracted-question";
+
+    const heading = document.createElement("h4");
+    heading.textContent =
+        "Q" + (index + 1) + ". " + question.question;
+
+    card.appendChild(heading);
+
+    question.options.forEach((option, optionIndex) => {
+        const optionElement = document.createElement("div");
+        optionElement.className = "extracted-option";
+
+        const letter = String.fromCharCode(65 + optionIndex);
+
+        optionElement.textContent = letter + ". " + option;
+
+        if (
+            question.aiAnswer &&
+            question.aiAnswer.correctIndex === optionIndex
+        ) {
+            optionElement.classList.add("correct-answer");
+            optionElement.textContent += " ✓ AI SELECTED";
+        }
+
+        card.appendChild(optionElement);
+    });
+
+    const explanation = document.createElement("p");
+    explanation.className = "ai-explanation";
+
+    if (
+        question.aiAnswer &&
+        question.aiAnswer.correctIndex >= 0
+    ) {
+        const letter = String.fromCharCode(
+            65 + question.aiAnswer.correctIndex
+        );
+
+        explanation.textContent =
+            "AI answer: " + letter +
+            " | Confidence: " + question.aiAnswer.confidence +
+            " | " + question.aiAnswer.explanation;
+    } else {
+        explanation.textContent =
+            "⚠ Answer needs teacher review: " +
+            (question.aiAnswer?.explanation ||
+                "AI could not determine a reliable answer.");
+    }
+
+    card.appendChild(explanation);
+    output.appendChild(card);
+});
+
 
 function parseWordQuestions(text) {
     const lines = text
