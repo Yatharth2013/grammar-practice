@@ -280,89 +280,32 @@ function parseWordQuestions(text) {
    TEACHER ANSWER REVIEW
 ========================================= */
 
+
 function renderTeacherReview(questions, output) {
     output.innerHTML = "";
 
-    questions.forEach((question, index) => {
-        const card = document.createElement("div");
-        card.className = "extracted-question";
+    const summary = document.createElement("div");
+    summary.className = "extracted-question";
 
-        const heading = document.createElement("h4");
-        heading.textContent =
-            "Q" + (index + 1) + ". " + question.question;
+    const heading = document.createElement("h3");
+    heading.textContent = "Question Paper Ready!";
 
-        card.appendChild(heading);
+    const count = document.createElement("p");
+    count.textContent =
+        questions.length + " questions successfully extracted and analysed.";
 
-        const instruction = document.createElement("p");
-        instruction.className = "teacher-review-instruction";
-        instruction.textContent =
-            "Select the correct answer. You can change the AI selection.";
+    const instruction = document.createElement("p");
+    instruction.textContent =
+        "Your quiz is ready. Questions will appear individually in the quiz window.";
 
-        card.appendChild(instruction);
+    summary.appendChild(heading);
+    summary.appendChild(count);
+    summary.appendChild(instruction);
 
-        question.options.forEach((option, optionIndex) => {
-            const label = document.createElement("label");
-            label.className = "teacher-answer-option";
-
-            const radio = document.createElement("input");
-            radio.type = "radio";
-            radio.name = "teacher-answer-" + index;
-            radio.value = optionIndex;
-
-            if (question.correctIndex === optionIndex) {
-                radio.checked = true;
-            }
-
-            radio.addEventListener("change", function () {
-                question.correctIndex = optionIndex;
-                card.querySelectorAll(".teacher-answer-option").forEach(item => {
-                    item.classList.remove("teacher-answer-selected");
-                });
-                label.classList.add("teacher-answer-selected");
-                updateTeacherReviewStatus(questions);
-            });
-
-            const optionText = document.createElement("span");
-            optionText.textContent =
-                String.fromCharCode(65 + optionIndex) + ". " + option;
-
-            label.appendChild(radio);
-            label.appendChild(optionText);
-
-            if (question.correctIndex === optionIndex) {
-                label.classList.add("teacher-answer-selected");
-            }
-
-            card.appendChild(label);
-        });
-
-        const explanation = document.createElement("p");
-        explanation.className = "ai-explanation";
-
-        const aiAnswer = question.aiAnswer || {};
-
-        if (question.correctIndex >= 0) {
-            explanation.textContent =
-                "AI suggestion: " +
-                String.fromCharCode(65 + question.correctIndex) +
-                " | Confidence: " +
-                (aiAnswer.confidence || "Unknown") +
-                " | " +
-                (aiAnswer.explanation || "Please verify the selected answer.");
-        } else {
-            explanation.textContent =
-                "⚠ AI could not determine a reliable answer. Please select the correct option manually.";
-        }
-
-        card.appendChild(explanation);
-        output.appendChild(card);
-    });
+    output.appendChild(summary);
 
     const launchArea = document.createElement("div");
     launchArea.className = "teacher-launch-area";
-
-    const reviewStatus = document.createElement("p");
-    reviewStatus.id = "teacherReviewStatus";
 
     const launchButton = document.createElement("button");
     launchButton.type = "button";
@@ -378,11 +321,7 @@ function renderTeacherReview(questions, output) {
         );
 
         if (unanswered.length > 0) {
-            alert(
-                "Please select a correct answer for all " +
-                unanswered.length +
-                " unanswered question(s) before starting the quiz."
-            );
+            alert("Some questions still need a correct answer.");
             return;
         }
 
@@ -390,8 +329,7 @@ function renderTeacherReview(questions, output) {
             typeof crypto !== "undefined" &&
             typeof crypto.randomUUID === "function"
                 ? crypto.randomUUID()
-                : "quiz-" + Date.now() + "-" +
-                  Math.random().toString(36).slice(2);
+                : "quiz-" + Date.now();
 
         const quizData = {
             title: "Teacher Quiz",
@@ -401,7 +339,7 @@ function renderTeacherReview(questions, output) {
                 a: question.correctIndex,
                 d: "Teacher Quiz",
                 e: question.aiAnswer?.explanation ||
-                   "Answer reviewed by the teacher."
+                    "Answer reviewed by the teacher."
             }))
         };
 
@@ -418,34 +356,24 @@ function renderTeacherReview(questions, output) {
             const newTab = window.open(quizUrl, "_blank");
 
             if (!newTab) {
-                status.textContent =
-                    "Quiz saved, but the browser blocked the new tab. Allow pop-ups and click Start Quiz again.";
-                status.style.color = "#dc2626";
+                alert("Pop-up blocked. Please allow pop-ups and try again.");
                 return;
             }
 
-            status.textContent =
-                "Quiz opened successfully in a new tab.";
+            const status = document.getElementById("uploadStatus");
 
+            status.textContent = "Quiz opened successfully!";
             status.style.color = "#15803d";
 
         } catch (error) {
-            console.error("Teacher quiz launch error:", error);
-
-            alert(
-                "Unable to save the quiz in this browser. " +
-                "Please check your browser storage settings."
-            );
+            console.error(error);
+            alert("Unable to save or open the quiz.");
         }
     });
 
-    launchArea.appendChild(reviewStatus);
     launchArea.appendChild(launchButton);
     output.appendChild(launchArea);
-
-    updateTeacherReviewStatus(questions);
 }
-
 
 /* =========================================
    REVIEW STATUS
