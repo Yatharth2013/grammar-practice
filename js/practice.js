@@ -2684,8 +2684,11 @@ const questionBank = {
 ========================================= */
 
 const params = new URLSearchParams(window.location.search);
-let selectedTopic = params.get("topic") || "Parts of Speech";
 
+const isTeacherQuiz = params.get("teacherQuiz") === "1";
+const teacherQuizId = params.get("quizId");
+
+let selectedTopic = params.get("topic") || "Parts of Speech";
 if (!questionBank[selectedTopic]) {
     selectedTopic = "Parts of Speech";
 }
@@ -2810,7 +2813,9 @@ function initialisePage() {
         lessonContent.innerHTML = displayLesson(selectedTopic);
     }
 
+   if (!isTeacherQuiz) {
     createDifficultySelector();
+}
 
     if (questionCard) questionCard.style.display = "none";
     if (resultCard) resultCard.classList.remove("show");
@@ -2828,7 +2833,27 @@ function initialisePage() {
         nextButton.addEventListener("click", nextQuestion);
         nextButton.style.display = "none";
     }
+    // START UPLOADED TEACHER QUIZ
+    if (isTeacherQuiz) {
+        if (topicTitle) {
+            topicTitle.textContent = "Teacher Quiz";
+        }
 
+        if (topicDescription) {
+            topicDescription.textContent =
+                "Answer the questions and check your answers.";
+        }
+
+        if (lessonSection) {
+            lessonSection.style.display = "none";
+        }
+
+        if (questionCard) {
+            questionCard.style.display = "block";
+        }
+
+        startQuiz();
+    }
     console.log("GrammarHub Practice System Ready");
 }
 
@@ -2837,18 +2862,78 @@ function initialisePage() {
 ========================================= */
 
 function startQuiz() {
-    const availableQuestions = questionBank[selectedTopic] || [];
+    let availableQuestions = [];
 
-    questions = availableQuestions.filter(question =>
-        difficulty === "All" || question.d === difficulty
-    );
+    if (isTeacherQuiz) {
+        if (!teacherQuizId) {
+            alert("Teacher Quiz ID is missing.");
+            return;
+        }
 
-    if (questions.length === 0) {
-        alert("No questions are available for this difficulty yet. Please choose All Levels.");
+        try {
+            const savedQuiz = JSON.parse(
+                localStorage.getItem(
+                    "grammarhub_teacher_quiz_" + teacherQuizId
+                ) || "null"
+            );
+
+            if (
+                !savedQuiz ||
+                !Array.isArray(savedQuiz.questions) ||
+                savedQuiz.questions.length === 0
+            ) {
+                alert("Teacher quiz not found. Please return to the upload page.");
+                return;
+            }
+
+            availableQuestions = savedQuiz.questions.map(question => ({
+                q: question.q,
+                o: question.o,
+                a: question.a,
+                d: question.d || "Teacher Quiz",
+                e: question.e || "Review the correct answer."
+            }));
+
+            if (
+                availableQuestions.some(question =>
+                    typeof question.q !== "string" ||
+                    !Array.isArray(question.o) ||
+                    question.o.length !== 4 ||
+                    !Number.isInteger(question.a) ||
+                    question.a < 0 ||
+                    question.a > 3
+                )
+            ) {
+                alert("Some quiz questions are invalid. Please review the uploaded paper.");
+                return;
+            }
+
+        } catch (error) {
+            console.error("Teacher quiz loading error:", error);
+            alert("Unable to load this teacher quiz.");
+            return;
+        }
+
+    } else {
+        availableQuestions = questionBank[selectedTopic] || [];
+
+        availableQuestions = availableQuestions.filter(question =>
+            difficulty === "All" || question.d === difficulty
+        );
+    }
+
+    if (availableQuestions.length === 0) {
+        alert("No questions are available for this quiz.");
         return;
     }
 
-    questions = [...questions].sort(() => Math.random() - 0.5);
+    questions = [...availableQuestions];
+
+    // Keep uploaded questions in their original order.
+    // Randomise only the normal topic quizzes.
+    if (!isTeacherQuiz) {
+        questions = questions.sort(() => Math.random() - 0.5);
+    }
 
     currentQuestion = 0;
     score = 0;
@@ -2861,7 +2946,6 @@ function startQuiz() {
 
     displayQuestion();
 }
-
 /* =========================================
    DISPLAY QUESTION
 ========================================= */
