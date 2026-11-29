@@ -101,14 +101,15 @@ ${JSON.stringify(questions)}
 
         const data = await response.json();
 
-        if (!response.ok) {
-            console.error("Gemini API error:", data);
+      if (!response.ok) {
+    console.error("Gemini API error:", response.status, data);
 
-            return res.status(502).json({
-                error: "AI could not analyse the questions. Please try again."
-            });
-        }
-
+    return res.status(502).json({
+        error:
+            data?.error?.message ||
+            "Gemini API failed with HTTP " + response.status
+    });
+}
         const generatedText =
             data.candidates?.[0]?.content?.parts
                 ?.map(part => part.text || "")
