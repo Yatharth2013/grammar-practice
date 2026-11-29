@@ -706,3 +706,116 @@ button {
     margin: 6px 0 0;
     line-height: 1.6;
 }
+
+/* TEACHER WORD UPLOAD */
+
+.teacher-upload-section {
+    padding: 75px 20px;
+    background: #f1f5f9;
+}
+
+.teacher-upload-container {
+    max-width: 850px;
+    margin: auto;
+    text-align: center;
+}
+
+.section-label {
+    color: #2563eb;
+    font-weight: 800;
+    letter-spacing: 2px;
+    font-size: 13px;
+}
+
+.teacher-upload-container h2 {
+    font-size: 32px;
+    color: #0f172a;
+    margin: 12px 0;
+}
+
+.teacher-upload-container > p {
+    color: #64748b;
+    margin-bottom: 30px;
+}
+
+.upload-box {
+    background: white;
+    border: 2px dashed #93c5fd;
+    border-radius: 18px;
+    padding: 40px 20px;
+}
+
+.upload-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+.upload-box h3 {
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.upload-box p {
+    color: #64748b;
+}
+
+.upload-button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 14px 25px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 18px 0;
+}
+
+.upload-button:hover {
+    background: #1d4ed8;
+}
+
+.selected-file-name {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.upload-status {
+    margin-top: 20px;
+    font-weight: 600;
+}
+
+.extracted-questions {
+    margin-top: 25px;
+    text-align: left;
+}
+
+.extracted-question {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 15px;
+}
+
+.extracted-question h4 {
+    color: #1e293b;
+    margin-bottom: 12px;
+}
+
+.extracted-option {
+    padding: 9px 12px;
+    background: #f8fafc;
+    border-radius: 7px;
+    margin: 7px 0;
+    color: #334155;
+}
+
+@media (max-width: 600px) {
+    .teacher-upload-section {
+        padding: 50px 15px;
+    }
+
+    .teacher-upload-container h2 {
+        font-size: 25px;
+    }
+}
