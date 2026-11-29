@@ -117,3 +117,125 @@ if (teacherButton) {
 }
 
 displayTopics();
+
+/* GRAMMARHUB TEACHER WORD UPLOAD */
+
+const wordFileInput = document.getElementById("wordFileInput");
+
+if (wordFileInput) {
+    wordFileInput.addEventListener("change", async function () {
+        const file = this.files[0];
+
+        if (!file) return;
+
+        const status = document.getElementById("uploadStatus");
+        const fileName = document.getElementById("selectedFileName");
+        const output = document.getElementById("extractedQuestions");
+
+        fileName.textContent = file.name;
+        output.innerHTML = "";
+
+        if (!file.name.toLowerCase().endsWith(".docx")) {
+            status.textContent = "Please upload a Word .docx file.";
+            status.style.color = "#dc2626";
+            return;
+        }
+
+        status.textContent = "Reading your question paper...";
+        status.style.color = "#2563eb";
+
+        try {
+            const arrayBuffer = await file.arrayBuffer();
+
+            const result = await mammoth.extractRawText({
+                arrayBuffer: arrayBuffer
+            });
+
+            const text = result.value;
+
+            const questions = parseWordQuestions(text);
+
+            if (questions.length === 0) {
+                status.textContent =
+                    "No questions found. Please check the Word document format.";
+                status.style.color = "#dc2626";
+                return;
+            }
+
+            status.textContent =
+                questions.length + " questions extracted successfully. AI answer detection will be added next.";
+
+            status.style.color = "#15803d";
+
+            questions.forEach((question, index) => {
+                const card = document.createElement("div");
+                card.className = "extracted-question";
+
+                const heading = document.createElement("h4");
+                heading.textContent =
+                    "Q" + (index + 1) + ". " + question.question;
+
+                card.appendChild(heading);
+
+                question.options.forEach((option, optionIndex) => {
+                    const optionElement = document.createElement("div");
+                    optionElement.className = "extracted-option";
+                    optionElement.textContent =
+                        String.fromCharCode(65 + optionIndex) + ". " + option;
+
+                    card.appendChild(optionElement);
+                });
+
+                output.appendChild(card);
+            });
+
+        } catch (error) {
+            console.error(error);
+
+            status.textContent =
+                "Unable to read this Word file. Please try another .docx document.";
+
+            status.style.color = "#dc2626";
+        }
+    });
+}
+
+function parseWordQuestions(text) {
+    const lines = text
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean);
+
+    const questions = [];
+    let currentQuestion = null;
+
+    lines.forEach(line => {
+        const questionMatch = line.match(
+            /^(?:Q(?:uestion)?\s*)?\d+[\).:-]\s*(.+)$/i
+        );
+
+        const optionMatch = line.match(
+            /^([A-D])[\).:-]\s*(.+)$/i
+        );
+
+        if (questionMatch) {
+            if (currentQuestion && currentQuestion.options.length === 4) {
+                questions.push(currentQuestion);
+            }
+
+            currentQuestion = {
+                question: questionMatch[1].trim(),
+                options: []
+            };
+
+        } else if (optionMatch && currentQuestion) {
+            currentQuestion.options.push(optionMatch[2].trim());
+        }
+    });
+
+    if (currentQuestion && currentQuestion.options.length === 4) {
+        questions.push(currentQuestion);
+    }
+
+    return questions;
+}
