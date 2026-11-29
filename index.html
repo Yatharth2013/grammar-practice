@@ -156,24 +156,43 @@
 
     <!-- TEACHER SECTION -->
 
-    <section class="teacher-section" id="about">
+<section class="teacher-upload-section" id="teacherUpload">
+    <div class="teacher-upload-container">
+        <span class="section-label">TEACHER TOOLS</span>
+        <h2>Create a Classroom Quiz</h2>
+        <p>Upload a Word question paper and let GrammarHub prepare your MCQ quiz.</p>
 
-        <div class="container">
+        <div class="upload-box">
+            <div class="upload-icon">📄</div>
+            <h3>Upload Word Question Paper</h3>
+            <p>Choose a .docx file containing questions and four options.</p>
 
-            <h2>For Teachers</h2>
+            <input
+                type="file"
+                id="wordFileInput"
+                accept=".docx"
+                hidden
+            >
 
-            <p>
-                Bring your own question papers and create
-                classroom quizzes and interactive tests.
-            </p>
-
-            <button id="teacherButton" class="primary-button">
-                Teacher Tools
+            <button
+                type="button"
+                class="upload-button"
+                onclick="document.getElementById('wordFileInput').click()"
+            >
+                Choose Word File
             </button>
 
+            <p id="selectedFileName" class="selected-file-name">
+                No file selected
+            </p>
         </div>
 
-    </section>
+        <div id="uploadStatus" class="upload-status"></div>
+
+        <div id="extractedQuestions" class="extracted-questions"></div>
+    </div>
+</section>
+
 
 
     <!-- FOOTER -->
