@@ -119,7 +119,11 @@ if (teacherButton) {
 displayTopics();
 
 
-/* GRAMMARHUB TEACHER WORD UPLOAD */
+
+/* =========================================
+   GRAMMARHUB TEACHER WORD UPLOAD
+   AI ANSWER REVIEW + QUIZ LAUNCH
+========================================= */
 
 const wordFileInput = document.getElementById("wordFileInput");
 
@@ -147,7 +151,7 @@ if (wordFileInput) {
 
         try {
             if (typeof mammoth === "undefined") {
-                throw new Error("Word reader library did not load. Please check the Mammoth script in index.html.");
+                throw new Error("Word reader library did not load. Check index.html.");
             }
 
             const arrayBuffer = await file.arrayBuffer();
@@ -159,7 +163,8 @@ if (wordFileInput) {
             const questions = parseWordQuestions(result.value);
 
             if (questions.length === 0) {
-                status.textContent = "No questions found. Check the Word document format.";
+                status.textContent =
+                    "No questions found. Check the Word document format.";
                 status.style.color = "#dc2626";
                 return;
             }
@@ -191,72 +196,30 @@ if (wordFileInput) {
                     throw new Error(data.error || "AI analysis failed.");
                 }
 
+                if (!Array.isArray(data.answers)) {
+                    throw new Error("Invalid answer data received from AI.");
+                }
+
                 allAnswers.push(...data.answers);
             }
 
             questions.forEach((question, index) => {
-                question.aiAnswer = allAnswers[index];
+                question.aiAnswer = allAnswers[index] || {};
+                question.correctIndex =
+                    Number.isInteger(question.aiAnswer.correctIndex) &&
+                    question.aiAnswer.correctIndex >= 0 &&
+                    question.aiAnswer.correctIndex <= 3
+                        ? question.aiAnswer.correctIndex
+                        : -1;
             });
 
             status.textContent =
                 "AI analysed " + questions.length +
-                " questions. Please review the answers below.";
+                " questions. Teacher review is required before launching.";
 
             status.style.color = "#15803d";
 
-            questions.forEach((question, index) => {
-                const card = document.createElement("div");
-                card.className = "extracted-question";
-
-                const heading = document.createElement("h4");
-                heading.textContent =
-                    "Q" + (index + 1) + ". " + question.question;
-
-                card.appendChild(heading);
-
-                question.options.forEach((option, optionIndex) => {
-                    const optionElement = document.createElement("div");
-                    optionElement.className = "extracted-option";
-
-                    const letter = String.fromCharCode(65 + optionIndex);
-                    optionElement.textContent = letter + ". " + option;
-
-                    if (
-                        question.aiAnswer &&
-                        question.aiAnswer.correctIndex === optionIndex
-                    ) {
-                        optionElement.classList.add("correct-answer");
-                        optionElement.textContent += " ✓ AI SELECTED";
-                    }
-
-                    card.appendChild(optionElement);
-                });
-
-                const explanation = document.createElement("p");
-                explanation.className = "ai-explanation";
-
-                if (
-                    question.aiAnswer &&
-                    question.aiAnswer.correctIndex >= 0
-                ) {
-                    const letter = String.fromCharCode(
-                        65 + question.aiAnswer.correctIndex
-                    );
-
-                    explanation.textContent =
-                        "AI answer: " + letter +
-                        " | Confidence: " + question.aiAnswer.confidence +
-                        " | " + question.aiAnswer.explanation;
-                } else {
-                    explanation.textContent =
-                        "⚠ Answer needs teacher review: " +
-                        (question.aiAnswer?.explanation ||
-                            "AI could not determine a reliable answer.");
-                }
-
-                card.appendChild(explanation);
-                output.appendChild(card);
-            });
+            renderTeacherReview(questions, output);
 
         } catch (error) {
             console.error("GrammarHub upload error:", error);
@@ -268,7 +231,9 @@ if (wordFileInput) {
 }
 
 
-/* WORD QUESTION PAPER PARSER */
+/* =========================================
+   PARSE WORD DOCUMENT
+========================================= */
 
 function parseWordQuestions(text) {
     const lines = text
@@ -308,4 +273,204 @@ function parseWordQuestions(text) {
     }
 
     return questions;
+}
+
+
+/* =========================================
+   TEACHER ANSWER REVIEW
+========================================= */
+
+function renderTeacherReview(questions, output) {
+    output.innerHTML = "";
+
+    questions.forEach((question, index) => {
+        const card = document.createElement("div");
+        card.className = "extracted-question";
+
+        const heading = document.createElement("h4");
+        heading.textContent =
+            "Q" + (index + 1) + ". " + question.question;
+
+        card.appendChild(heading);
+
+        const instruction = document.createElement("p");
+        instruction.className = "teacher-review-instruction";
+        instruction.textContent =
+            "Select the correct answer. You can change the AI selection.";
+
+        card.appendChild(instruction);
+
+        question.options.forEach((option, optionIndex) => {
+            const label = document.createElement("label");
+            label.className = "teacher-answer-option";
+
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = "teacher-answer-" + index;
+            radio.value = optionIndex;
+
+            if (question.correctIndex === optionIndex) {
+                radio.checked = true;
+            }
+
+            radio.addEventListener("change", function () {
+                question.correctIndex = optionIndex;
+                card.querySelectorAll(".teacher-answer-option").forEach(item => {
+                    item.classList.remove("teacher-answer-selected");
+                });
+                label.classList.add("teacher-answer-selected");
+                updateTeacherReviewStatus(questions);
+            });
+
+            const optionText = document.createElement("span");
+            optionText.textContent =
+                String.fromCharCode(65 + optionIndex) + ". " + option;
+
+            label.appendChild(radio);
+            label.appendChild(optionText);
+
+            if (question.correctIndex === optionIndex) {
+                label.classList.add("teacher-answer-selected");
+            }
+
+            card.appendChild(label);
+        });
+
+        const explanation = document.createElement("p");
+        explanation.className = "ai-explanation";
+
+        const aiAnswer = question.aiAnswer || {};
+
+        if (question.correctIndex >= 0) {
+            explanation.textContent =
+                "AI suggestion: " +
+                String.fromCharCode(65 + question.correctIndex) +
+                " | Confidence: " +
+                (aiAnswer.confidence || "Unknown") +
+                " | " +
+                (aiAnswer.explanation || "Please verify the selected answer.");
+        } else {
+            explanation.textContent =
+                "⚠ AI could not determine a reliable answer. Please select the correct option manually.";
+        }
+
+        card.appendChild(explanation);
+        output.appendChild(card);
+    });
+
+    const launchArea = document.createElement("div");
+    launchArea.className = "teacher-launch-area";
+
+    const reviewStatus = document.createElement("p");
+    reviewStatus.id = "teacherReviewStatus";
+
+    const launchButton = document.createElement("button");
+    launchButton.type = "button";
+    launchButton.className = "upload-button teacher-launch-button";
+    launchButton.textContent = "Start Quiz in New Tab →";
+
+    launchButton.addEventListener("click", function () {
+        const unanswered = questions.filter(
+            question =>
+                !Number.isInteger(question.correctIndex) ||
+                question.correctIndex < 0 ||
+                question.correctIndex > 3
+        );
+
+        if (unanswered.length > 0) {
+            alert(
+                "Please select a correct answer for all " +
+                unanswered.length +
+                " unanswered question(s) before starting the quiz."
+            );
+            return;
+        }
+
+        const quizId =
+            typeof crypto !== "undefined" &&
+            typeof crypto.randomUUID === "function"
+                ? crypto.randomUUID()
+                : "quiz-" + Date.now() + "-" +
+                  Math.random().toString(36).slice(2);
+
+        const quizData = {
+            title: "Teacher Quiz",
+            questions: questions.map(question => ({
+                q: question.question,
+                o: question.options,
+                a: question.correctIndex,
+                d: "Teacher Quiz",
+                e: question.aiAnswer?.explanation ||
+                   "Answer reviewed by the teacher."
+            }))
+        };
+
+        try {
+            localStorage.setItem(
+                "grammarhub_teacher_quiz_" + quizId,
+                JSON.stringify(quizData)
+            );
+
+            const quizUrl =
+                "practice.html?teacherQuiz=1&quizId=" +
+                encodeURIComponent(quizId);
+
+            const newTab = window.open(quizUrl, "_blank");
+
+            if (!newTab) {
+                status.textContent =
+                    "Quiz saved, but the browser blocked the new tab. Allow pop-ups and click Start Quiz again.";
+                status.style.color = "#dc2626";
+                return;
+            }
+
+            status.textContent =
+                "Quiz opened successfully in a new tab.";
+
+            status.style.color = "#15803d";
+
+        } catch (error) {
+            console.error("Teacher quiz launch error:", error);
+
+            alert(
+                "Unable to save the quiz in this browser. " +
+                "Please check your browser storage settings."
+            );
+        }
+    });
+
+    launchArea.appendChild(reviewStatus);
+    launchArea.appendChild(launchButton);
+    output.appendChild(launchArea);
+
+    updateTeacherReviewStatus(questions);
+}
+
+
+/* =========================================
+   REVIEW STATUS
+========================================= */
+
+function updateTeacherReviewStatus(questions) {
+    const status = document.getElementById("teacherReviewStatus");
+
+    if (!status) return;
+
+    const remaining = questions.filter(
+        question =>
+            !Number.isInteger(question.correctIndex) ||
+            question.correctIndex < 0 ||
+            question.correctIndex > 3
+    ).length;
+
+    if (remaining === 0) {
+        status.textContent =
+            "✓ All " + questions.length +
+            " questions have a selected correct answer. Ready to launch!";
+        status.style.color = "#15803d";
+    } else {
+        status.textContent =
+            remaining + " question(s) still need a correct answer.";
+        status.style.color = "#dc2626";
+    }
 }
