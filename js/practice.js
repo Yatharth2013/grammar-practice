@@ -2692,7 +2692,9 @@ let selectedTopic = params.get("topic") || "Parts of Speech";
 if (!questionBank[selectedTopic]) {
     selectedTopic = "Parts of Speech";
 }
-
+const questionNumberLabel =
+    document.getElementById("questionNumberLabel");
+const questionNumber = document.getElementById("questionNumber");
 const topicTitle = document.getElementById("topicTitle");
 const topicDescription = document.getElementById("topicDescription");
 const questionNumber = document.getElementById("questionNumber");
@@ -2961,11 +2963,15 @@ function displayQuestion() {
     selectedAnswer = null;
     answerChecked = false;
 
-    if (questionNumber) {
-        questionNumber.textContent =
-            `Question ${currentQuestion + 1} of ${questions.length}`;
-    }
+  if (questionNumber) {
+    questionNumber.textContent =
+        `${currentQuestion + 1} / ${questions.length}`;
+}
 
+if (questionNumberLabel) {
+    questionNumberLabel.textContent =
+        `Question ${currentQuestion + 1}`;
+}
     if (questionText) questionText.textContent = question.q;
 
     if (progressFill) {
