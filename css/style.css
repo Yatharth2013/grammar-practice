@@ -836,3 +836,72 @@ button {
     line-height: 1.6;
     font-size: 14px;
 }
+
+/* =========================================
+   TEACHER ANSWER REVIEW
+========================================= */
+
+.teacher-review-instruction {
+    color: #64748b;
+    font-size: 14px;
+    margin: 12px 0;
+}
+
+.teacher-answer-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    margin: 8px 0;
+    border: 1px solid #dce2ef;
+    border-radius: 9px;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.teacher-answer-option:hover {
+    border-color: #3867e8;
+    background: #edf2ff;
+}
+
+.teacher-answer-option input {
+    width: 17px;
+    height: 17px;
+    accent-color: #2456d8;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.teacher-answer-selected {
+    border: 2px solid #16a34a;
+    background: #e9f9f0;
+    color: #166534;
+    font-weight: 700;
+}
+
+.teacher-launch-area {
+    margin: 25px 0;
+    padding: 22px;
+    background: white;
+    border: 1px solid #dce2ef;
+    border-radius: 14px;
+    text-align: center;
+}
+
+.teacher-launch-area p {
+    font-weight: 700;
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+.teacher-launch-button {
+    width: auto;
+    min-width: 230px;
+}
+
+@media(max-width: 600px) {
+    .teacher-launch-button {
+        width: 100%;
+    }
+}
