@@ -118,6 +118,7 @@ if (teacherButton) {
 
 displayTopics();
 
+
 /* GRAMMARHUB TEACHER WORD UPLOAD */
 
 const wordFileInput = document.getElementById("wordFileInput");
@@ -145,119 +146,129 @@ if (wordFileInput) {
         status.style.color = "#2563eb";
 
         try {
+            if (typeof mammoth === "undefined") {
+                throw new Error("Word reader library did not load. Please check the Mammoth script in index.html.");
+            }
+
             const arrayBuffer = await file.arrayBuffer();
 
             const result = await mammoth.extractRawText({
                 arrayBuffer: arrayBuffer
             });
 
-            const text = result.value;
+            const questions = parseWordQuestions(result.value);
 
-           
-const questions = parseWordQuestions(text);
+            if (questions.length === 0) {
+                status.textContent = "No questions found. Check the Word document format.";
+                status.style.color = "#dc2626";
+                return;
+            }
 
-if (questions.length === 0) {
-    status.textContent =
-        "No questions found. Check the Word document format.";
-    status.style.color = "#dc2626";
-    return;
-}
+            status.textContent =
+                "Extracted " + questions.length +
+                " questions. AI is identifying correct answers...";
 
-status.textContent =
-    "Extracted " + questions.length +
-    " questions. AI is identifying correct answers...";
+            status.style.color = "#2563eb";
 
-status.style.color = "#2563eb";
+            const allAnswers = [];
 
-const allAnswers = [];
+            for (let start = 0; start < questions.length; start += 25) {
+                const batch = questions.slice(start, start + 25);
 
-for (let start = 0; start < questions.length; start += 25) {
-    const batch = questions.slice(start, start + 25);
+                const response = await fetch("/api/identify-answers", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        questions: batch
+                    })
+                });
 
-    const response = await fetch("/api/identify-answers", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            questions: batch
-        })
-    });
+                const data = await response.json();
 
-    const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || "AI analysis failed.");
+                }
 
-    if (!response.ok) {
-        throw new Error(data.error || "AI analysis failed.");
-    }
+                allAnswers.push(...data.answers);
+            }
 
-    allAnswers.push(...data.answers);
-}
+            questions.forEach((question, index) => {
+                question.aiAnswer = allAnswers[index];
+            });
 
-questions.forEach((question, index) => {
-    question.aiAnswer = allAnswers[index];
-});
+            status.textContent =
+                "AI analysed " + questions.length +
+                " questions. Please review the answers below.";
 
-status.textContent =
-    "AI analysed " + questions.length +
-    " questions. Please review the answers below.";
+            status.style.color = "#15803d";
 
-status.style.color = "#15803d";
+            questions.forEach((question, index) => {
+                const card = document.createElement("div");
+                card.className = "extracted-question";
 
-questions.forEach((question, index) => {
-    const card = document.createElement("div");
-    card.className = "extracted-question";
+                const heading = document.createElement("h4");
+                heading.textContent =
+                    "Q" + (index + 1) + ". " + question.question;
 
-    const heading = document.createElement("h4");
-    heading.textContent =
-        "Q" + (index + 1) + ". " + question.question;
+                card.appendChild(heading);
 
-    card.appendChild(heading);
+                question.options.forEach((option, optionIndex) => {
+                    const optionElement = document.createElement("div");
+                    optionElement.className = "extracted-option";
 
-    question.options.forEach((option, optionIndex) => {
-        const optionElement = document.createElement("div");
-        optionElement.className = "extracted-option";
+                    const letter = String.fromCharCode(65 + optionIndex);
+                    optionElement.textContent = letter + ". " + option;
 
-        const letter = String.fromCharCode(65 + optionIndex);
+                    if (
+                        question.aiAnswer &&
+                        question.aiAnswer.correctIndex === optionIndex
+                    ) {
+                        optionElement.classList.add("correct-answer");
+                        optionElement.textContent += " ✓ AI SELECTED";
+                    }
 
-        optionElement.textContent = letter + ". " + option;
+                    card.appendChild(optionElement);
+                });
 
-        if (
-            question.aiAnswer &&
-            question.aiAnswer.correctIndex === optionIndex
-        ) {
-            optionElement.classList.add("correct-answer");
-            optionElement.textContent += " ✓ AI SELECTED";
+                const explanation = document.createElement("p");
+                explanation.className = "ai-explanation";
+
+                if (
+                    question.aiAnswer &&
+                    question.aiAnswer.correctIndex >= 0
+                ) {
+                    const letter = String.fromCharCode(
+                        65 + question.aiAnswer.correctIndex
+                    );
+
+                    explanation.textContent =
+                        "AI answer: " + letter +
+                        " | Confidence: " + question.aiAnswer.confidence +
+                        " | " + question.aiAnswer.explanation;
+                } else {
+                    explanation.textContent =
+                        "⚠ Answer needs teacher review: " +
+                        (question.aiAnswer?.explanation ||
+                            "AI could not determine a reliable answer.");
+                }
+
+                card.appendChild(explanation);
+                output.appendChild(card);
+            });
+
+        } catch (error) {
+            console.error("GrammarHub upload error:", error);
+
+            status.textContent = error.message;
+            status.style.color = "#dc2626";
         }
-
-        card.appendChild(optionElement);
     });
+}
 
-    const explanation = document.createElement("p");
-    explanation.className = "ai-explanation";
 
-    if (
-        question.aiAnswer &&
-        question.aiAnswer.correctIndex >= 0
-    ) {
-        const letter = String.fromCharCode(
-            65 + question.aiAnswer.correctIndex
-        );
-
-        explanation.textContent =
-            "AI answer: " + letter +
-            " | Confidence: " + question.aiAnswer.confidence +
-            " | " + question.aiAnswer.explanation;
-    } else {
-        explanation.textContent =
-            "⚠ Answer needs teacher review: " +
-            (question.aiAnswer?.explanation ||
-                "AI could not determine a reliable answer.");
-    }
-
-    card.appendChild(explanation);
-    output.appendChild(card);
-});
-
+/* WORD QUESTION PAPER PARSER */
 
 function parseWordQuestions(text) {
     const lines = text
