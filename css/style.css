@@ -819,3 +819,20 @@ button {
         font-size: 25px;
     }
 }
+
+.correct-answer {
+    background: #dcfce7 !important;
+    border: 2px solid #16a34a !important;
+    color: #166534 !important;
+    font-weight: 800;
+}
+
+.ai-explanation {
+    margin-top: 14px;
+    padding: 12px;
+    background: #eff6ff;
+    border-radius: 9px;
+    color: #1e40af;
+    line-height: 1.6;
+    font-size: 14px;
+}
