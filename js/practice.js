@@ -2696,7 +2696,6 @@ const questionNumberLabel =
     document.getElementById("questionNumberLabel");
 const topicTitle = document.getElementById("topicTitle");
 const topicDescription = document.getElementById("topicDescription");
-const questionNumber = document.getElementById("questionNumber");
 const scoreDisplay = document.getElementById("scoreDisplay");
 const progressFill = document.getElementById("progressFill");
 const questionText = document.getElementById("questionText");
