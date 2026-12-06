@@ -2694,7 +2694,6 @@ if (!questionBank[selectedTopic]) {
 }
 const questionNumberLabel =
     document.getElementById("questionNumberLabel");
-const questionNumber = document.getElementById("questionNumber");
 const topicTitle = document.getElementById("topicTitle");
 const topicDescription = document.getElementById("topicDescription");
 const questionNumber = document.getElementById("questionNumber");
