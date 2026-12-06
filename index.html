@@ -14,43 +14,33 @@
     <link rel="stylesheet" href="css/style.css">
 
     <style>
-        /* DEVELOPER BRANDING */
+        /* COMPACT NAVBAR DEVELOPER CREDIT */
 
         .developer-credit {
             display: flex;
-            flex-direction: column;
             align-items: center;
-            gap: 5px;
-            text-align: center;
-            padding: 10px 0;
+            gap: 9px;
+            font-size: 13px;
+            color: #64708b;
+            white-space: nowrap;
         }
 
         .developer-company {
             color: #2456d8;
-            font-size: 16px;
+            font-size: 14px;
             font-weight: 900;
-            letter-spacing: 0.5px;
         }
 
         .developer-names {
             display: flex;
             flex-direction: column;
-            align-items: center;
-            gap: 3px;
+            gap: 2px;
         }
 
         .developer-names strong {
             color: #101b3d;
-            font-size: 15px;
+            font-size: 13px;
             font-weight: 800;
-        }
-
-        .developer-caption {
-            color: #64708b;
-            font-size: 11px;
-            font-weight: 600;
-            letter-spacing: 1px;
-            text-transform: uppercase;
         }
 
         .credit-symbol {
@@ -59,12 +49,16 @@
             font-weight: 800;
         }
 
+        .developer-caption {
+            display: none;
+        }
+
         .navbar .container {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 15px;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
         }
 
         /* FOOTER DEVELOPER CREDIT */
@@ -75,36 +69,74 @@
             border-top: 1px solid rgba(255,255,255,0.2);
         }
 
+        .footer-developer-credit .developer-credit {
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+            white-space: normal;
+            text-align: center;
+        }
+
         .footer-developer-credit .developer-company {
             color: #8db0ff;
-            font-size: 19px;
+            font-size: 20px;
+        }
+
+        .footer-developer-credit .developer-names {
+            align-items: center;
+            gap: 5px;
         }
 
         .footer-developer-credit .developer-names strong {
             color: white;
-            font-size: 17px;
+            font-size: 18px;
+            font-weight: 800;
         }
 
         .footer-developer-credit .developer-caption {
+            display: block;
             color: #c4cee5;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* RESPONSIVE HEADER */
+
+        @media(max-width: 850px) {
+            .navbar .container {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .developer-credit {
+                width: 100%;
+                justify-content: center;
+                padding-bottom: 8px;
+            }
         }
 
         @media(max-width: 600px) {
             .developer-credit {
-                width: 100%;
-                padding: 12px 0;
+                gap: 7px;
+                font-size: 12px;
             }
 
             .developer-company {
-                font-size: 15px;
+                font-size: 13px;
             }
 
             .developer-names strong {
-                font-size: 15px;
+                font-size: 12px;
             }
 
-            .navbar .container {
-                justify-content: center;
+            .footer-developer-credit .developer-company {
+                font-size: 19px;
+            }
+
+            .footer-developer-credit .developer-names strong {
+                font-size: 17px;
             }
         }
     </style>
@@ -130,18 +162,16 @@
             <div class="developer-credit">
                 <span class="credit-symbol">©</span>
 
-                <span class="developer-company">
+                <strong class="developer-company">
                     AirOne Developer
-                </span>
+                </strong>
+
+                <span>·</span>
 
                 <div class="developer-names">
                     <strong>Yatharth Ukey</strong>
                     <strong>Avighna Rahangdale</strong>
                 </div>
-
-                <span class="developer-caption">
-                    Website Development Team
-                </span>
             </div>
 
         </div>
@@ -207,6 +237,7 @@
 
             <div class="section-heading">
                 <h2>Explore All 23 Grammar Topics</h2>
+
                 <p>
                     Choose any topic to revise and practise.
                     All topics are available below.
@@ -225,6 +256,7 @@
     <!-- TEACHER SECTION -->
 
     <section class="teacher-upload-section" id="teacherUpload">
+
         <div class="teacher-upload-container">
 
             <span class="section-label">TEACHER TOOLS</span>
@@ -272,6 +304,7 @@
             <div id="extractedQuestions" class="extracted-questions"></div>
 
         </div>
+
     </section>
 
 
