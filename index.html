@@ -7,30 +7,56 @@
     <meta name="theme-color" content="#101b3d">
 
     <meta name="description" content="GrammarHub - Free English Grammar Practice and Revision for students.">
-    <meta name="author" content="AirOne Developer - Yatharth Ukey">
+    <meta name="author" content="AirOne Developer - Yatharth Ukey - Avighna Rahangdale">
 
     <title>GrammarHub | English Grammar Practice</title>
 
     <link rel="stylesheet" href="css/style.css">
 
     <style>
+        /* DEVELOPER BRANDING */
+
         .developer-credit {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 7px;
-            font-size: 12px;
-            color: #64708b;
-            white-space: nowrap;
+            gap: 5px;
+            text-align: center;
+            padding: 10px 0;
         }
 
-        .developer-credit strong {
+        .developer-company {
             color: #2456d8;
-            font-weight: 700;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
         }
 
-        .developer-credit .credit-symbol {
-            color: #2456d8;
+        .developer-names {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .developer-names strong {
+            color: #101b3d;
             font-size: 15px;
+            font-weight: 800;
+        }
+
+        .developer-caption {
+            color: #64708b;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .credit-symbol {
+            color: #2456d8;
+            font-size: 16px;
+            font-weight: 800;
         }
 
         .navbar .container {
@@ -41,12 +67,44 @@
             flex-wrap: wrap;
         }
 
+        /* FOOTER DEVELOPER CREDIT */
+
+        .footer-developer-credit {
+            margin-top: 22px;
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .footer-developer-credit .developer-company {
+            color: #8db0ff;
+            font-size: 19px;
+        }
+
+        .footer-developer-credit .developer-names strong {
+            color: white;
+            font-size: 17px;
+        }
+
+        .footer-developer-credit .developer-caption {
+            color: #c4cee5;
+        }
+
         @media(max-width: 600px) {
             .developer-credit {
                 width: 100%;
+                padding: 12px 0;
+            }
+
+            .developer-company {
+                font-size: 15px;
+            }
+
+            .developer-names strong {
+                font-size: 15px;
+            }
+
+            .navbar .container {
                 justify-content: center;
-                padding-bottom: 10px;
-                font-size: 11px;
             }
         }
     </style>
@@ -71,9 +129,19 @@
 
             <div class="developer-credit">
                 <span class="credit-symbol">©</span>
-                <span>Developed by <strong>AirOne Developer</strong></span>
-                <span>·</span>
-                <strong>Yatharth Ukey</strong>
+
+                <span class="developer-company">
+                    AirOne Developer
+                </span>
+
+                <div class="developer-names">
+                    <strong>Yatharth Ukey</strong>
+                    <strong>Avighna Rahangdale</strong>
+                </div>
+
+                <span class="developer-caption">
+                    Website Development Team
+                </span>
             </div>
 
         </div>
@@ -156,43 +224,55 @@
 
     <!-- TEACHER SECTION -->
 
-<section class="teacher-upload-section" id="teacherUpload">
-    <div class="teacher-upload-container">
-        <span class="section-label">TEACHER TOOLS</span>
-        <h2>Create a Classroom Quiz</h2>
-        <p>Upload a Word question paper and let GrammarHub prepare your MCQ quiz.</p>
+    <section class="teacher-upload-section" id="teacherUpload">
+        <div class="teacher-upload-container">
 
-        <div class="upload-box">
-            <div class="upload-icon">📄</div>
-            <h3>Upload Word Question Paper</h3>
-            <p>Choose a .docx file containing questions and four options.</p>
+            <span class="section-label">TEACHER TOOLS</span>
 
-            <input
-                type="file"
-                id="wordFileInput"
-                accept=".docx"
-                hidden
-            >
+            <h2>Create a Classroom Quiz</h2>
 
-            <button
-                type="button"
-                class="upload-button"
-                onclick="document.getElementById('wordFileInput').click()"
-            >
-                Choose Word File
-            </button>
-
-            <p id="selectedFileName" class="selected-file-name">
-                No file selected
+            <p>
+                Upload a Word question paper and let GrammarHub
+                prepare your MCQ quiz.
             </p>
+
+            <div class="upload-box">
+
+                <div class="upload-icon">📄</div>
+
+                <h3>Upload Word Question Paper</h3>
+
+                <p>
+                    Choose a .docx file containing questions and four options.
+                </p>
+
+                <input
+                    type="file"
+                    id="wordFileInput"
+                    accept=".docx"
+                    hidden
+                >
+
+                <button
+                    type="button"
+                    class="upload-button"
+                    onclick="document.getElementById('wordFileInput').click()"
+                >
+                    Choose Word File
+                </button>
+
+                <p id="selectedFileName" class="selected-file-name">
+                    No file selected
+                </p>
+
+            </div>
+
+            <div id="uploadStatus" class="upload-status"></div>
+
+            <div id="extractedQuestions" class="extracted-questions"></div>
+
         </div>
-
-        <div id="uploadStatus" class="upload-status"></div>
-
-        <div id="extractedQuestions" class="extracted-questions"></div>
-    </div>
-</section>
-
+    </section>
 
 
     <!-- FOOTER -->
@@ -211,10 +291,26 @@
                 © 2026 GrammarHub. All rights reserved.
             </p>
 
-            <p class="footer-credit">
-                Developed by <strong>AirOne Developer</strong>
-                · Yatharth Ukey
-            </p>
+            <div class="footer-developer-credit">
+
+                <div class="developer-credit">
+
+                    <span class="developer-company">
+                        AirOne Developer
+                    </span>
+
+                    <div class="developer-names">
+                        <strong>Yatharth Ukey</strong>
+                        <strong>Avighna Rahangdale</strong>
+                    </div>
+
+                    <span class="developer-caption">
+                        Website Development Team
+                    </span>
+
+                </div>
+
+            </div>
 
         </div>
 
@@ -222,8 +318,8 @@
 
 
     <!-- JAVASCRIPT -->
-    
-<script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
 
     <script src="js/app.js"></script>
 
